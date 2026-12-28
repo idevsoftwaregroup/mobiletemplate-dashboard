@@ -9,7 +9,6 @@ import EditProductModal from "../../components/products/EditProductModal.tsx";
 
 const API_URL = import.meta.env.VITE_API_URL;
 const SERVER_URL = API_URL.replace("/api", "");
-const BACKEND_URL = "http://localhost:3000";
 
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -120,8 +119,6 @@ export default function Products() {
 
           <tbody>
             {products.map((product) => {
-              console.log("IMAGE:", product.name, product.imageUrl);
-
               const image = product.imageUrl
                 ? product.imageUrl.startsWith("http")
                   ? product.imageUrl
@@ -137,7 +134,7 @@ export default function Products() {
                     <div className="flex items-center gap-3">
                       {image ? (
                         <img
-                          src={product.imageUrl || ""}
+                          src={image || ""}
                           alt={product.name}
                           className="h-10 w-10 rounded-lg object-cover"
                         />
