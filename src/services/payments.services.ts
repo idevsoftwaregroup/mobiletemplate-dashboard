@@ -1,26 +1,40 @@
+import { getToken } from "./auth.service";
+
 const API_URL = import.meta.env.VITE_API_URL;
+
+export type PaymentStatus =
+  | "UNPAID"
+  | "PENDING"
+  | "PAID"
+  | "FAILED"
+  | "REFUNDED"
+  | "NEEDS_CORRECTION";
 
 export interface Payment {
   id: string;
-
-  amount: string;
-
-  status: string;
-
+  orderId: string;
+  amount: string | number;
+  status: PaymentStatus;
+  paymentMethod: string;
+  receiptImage: string | null;
+  trackingCode: string | null;
+  adminNote: string | null;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  createdAt: string;
   order: {
     id: string;
-
+    customerPhone: string | null;
+    shippingAddress: string | null;
+    postalCode: string | null;
     user: {
       firstName: string;
-      lastName: string;
+      lastName: string | null;
       email: string;
     };
-
     items: {
       id: string;
-
       quantity: number;
-
       product: {
         name: string;
         imageUrl: string | null;
@@ -29,36 +43,57 @@ export interface Payment {
   };
 }
 
-export async function getPayments() {
-  const res = await fetch(`${API_URL}/payments`);
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(data.message || "Failed");
+function getAuthHeaders(): HeadersInit {
+  const token = getToken();
+  if (!token) {
+    throw new Error("AUTH_REQUIRED");
   }
 
-  return data;
+  return {
+    Authorization: `Bearer ${token}`,
+  };
 }
 
-export async function updatePaymentStatus(id: string, status: string) {
-  const response = await fetch(`${API_URL}/payments/${id}/status`, {
-    method: "PATCH",
-
-    headers: {
-      "Content-Type": "application/json",
-    },
-
-    body: JSON.stringify({
-      status,
-    }),
+export async function getPayments(): Promise<Payment[]> {
+  const response = await fetch(`${API_URL}/payments`, {
+    method: "GET",
+    headers: getAuthHeaders(),
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data.message || "Payment update failed");
+    throw new Error(data?.message || "Failed to fetch payments");
   }
 
-  return data;
+  return Array.isArray(data) ? data : [];
+}
+
+export async function updatePaymentStatus(
+  id: string,
+  status: PaymentStatus,
+  adminNote?: string,
+): Promise<Payment> {
+  const response = await fetch(
+    `${API_URL}/payments/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...getAuthHeaders(),
+      },
+      body: JSON.stringify({
+        status,
+        ...(adminNote !== undefined ? { adminNote } : {}),
+      }),
+    },
+  );
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || "Payment update failed");
+  }
+
+  return data as Payment;
 }
