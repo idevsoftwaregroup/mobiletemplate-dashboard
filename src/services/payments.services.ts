@@ -36,8 +36,17 @@ export interface Payment {
       id: string;
       quantity: number;
       product: {
+        id: string;
         name: string;
-        imageUrl: string | null;
+        slug: string;
+        description?: string | null;
+        price: string | number;
+        imageUrl?: string | null;
+        category?: string | null;
+        stock: number;
+        status: string;
+        createdAt: string;
+        updatedAt: string;
       };
     }[];
   };
