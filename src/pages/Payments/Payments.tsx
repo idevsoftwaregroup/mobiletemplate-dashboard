@@ -215,7 +215,8 @@ export default function Payments() {
                   >
                     {" "}
                     <CheckCircleIcon
-                      size={20}
+                      width={20}
+                      height={20}
                       className={
                         payment.status === "PAID"
                           ? "text-gray-400"
