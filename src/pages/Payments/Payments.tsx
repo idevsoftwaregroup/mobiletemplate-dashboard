@@ -8,8 +8,11 @@ import type { Product } from "../../services/products.services";
 import "../../assets/css/dialog.css";
 import { CheckCircleIcon } from "../../icons";
 import imgUrl from "../../assets/images/product-placeholder.jpg";
-const SERVER_URL = "http://localhost:3000";
-type PaymentStatus = "UNPAID" | "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+const API_URL = import.meta.env.VITE_API_URL;
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  (API_URL.endsWith("/api") ? API_URL.slice(0, -4) : API_URL);
+type PaymentStatus = "UNPAID" | "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "NEEDS_CORRECTION";
 export default function Payments() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,6 +64,8 @@ export default function Payments() {
         return "بازپرداخت شده";
       case "UNPAID":
         return "پرداخت نشده";
+      case "NEEDS_CORRECTION":
+        return "نیازمند اصلاح رسید";
       case "PENDING":
       default:
         return "در انتظار بررسی";
@@ -119,7 +124,10 @@ export default function Payments() {
               <td className="p-4">
                 {" "}
                 {payment.order.user.firstName} {payment.order.user.lastName}{" "}
-                <br /> <small> {payment.order.user.email} </small>{" "}
+                <br /> <small> {payment.order.user.email} </small>
+                {payment.order.customerPhone && (
+                  <div><small>تلفن: {payment.order.customerPhone}</small></div>
+                )}{" "}
               </td>{" "}
               {/* PRODUCTS */}{" "}
               <td className="p-4">
@@ -153,6 +161,31 @@ export default function Payments() {
                   </div>
                 ))}{" "}
               </td>{" "}
+              {/* ADMIN REVIEW DETAILS */}
+              <td className="p-4">
+                {payment.adminNote ? (
+                  <div className="max-w-xs whitespace-pre-wrap text-sm text-gray-700">
+                    <strong>پیام مدیر:</strong>
+                    <p>{payment.adminNote}</p>
+                  </div>
+                ) : (
+                  <span className="text-xs text-gray-400">بدون پیام مدیر</span>
+                )}
+                {payment.receiptImage && (
+                  <a
+                    href={
+                      payment.receiptImage.startsWith("http")
+                        ? payment.receiptImage
+                        : `${SERVER_URL}${payment.receiptImage.startsWith("/") ? "" : "/"}${payment.receiptImage}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block text-sm text-blue-600 underline"
+                  >
+                    مشاهده رسید
+                  </a>
+                )}
+              </td>
               {/* AMOUNT */}{" "}
               <td className="p-4">
                 {" "}
