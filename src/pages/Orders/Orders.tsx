@@ -6,7 +6,6 @@ import {
   Order,
 } from "../../services/orders.services.ts";
 import { getPayments, Payment } from "../../services/payments.services.ts";
-import Payments from "../Payments/Payments.tsx";
 
 export default function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -131,6 +130,16 @@ bg-white
                     <div className="text-xs text-gray-500">
                       {order.user.email}
                     </div>
+                    {order.customerPhone && (
+                      <div className="text-xs text-gray-500">
+                        تلفن: {order.customerPhone}
+                      </div>
+                    )}
+                    {order.shippingAddress && (
+                      <div className="max-w-xs text-xs text-gray-500">
+                        آدرس: {order.shippingAddress}
+                      </div>
+                    )}
                   </div>
                 </td>
 
@@ -163,7 +172,11 @@ bg-white
                           ? "پرداخت شده"
                           : payment?.status === "FAILED"
                             ? "پرداخت ناموفق"
-                            : "در انتظار پرداخت"}
+                            : payment?.status === "NEEDS_CORRECTION"
+                              ? "نیازمند اصلاح رسید"
+                              : payment?.status === "PENDING"
+                                ? "در انتظار بررسی"
+                                : "پرداخت نشده"}
                       </span>
                     );
                   })()}
