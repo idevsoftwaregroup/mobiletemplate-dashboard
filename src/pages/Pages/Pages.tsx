@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 import {
   getPages,
-  createPage,
   updatePage,
   deletePage,
   type Page,
