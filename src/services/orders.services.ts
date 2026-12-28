@@ -38,16 +38,15 @@ export interface OrderUser {
 
 export interface OrderPayment {
   id: string;
-
+  orderId: string;
   amount: string | number;
-
-  status: string;
-
+  status: "UNPAID" | "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "NEEDS_CORRECTION";
   paymentMethod: string;
-
   receiptImage?: string | null;
-
   trackingCode?: string | null;
+  adminNote?: string | null;
+  reviewedAt?: string | null;
+  reviewedBy?: string | null;
 }
 
 export interface Order {
@@ -67,7 +66,13 @@ export interface Order {
 
   items: OrderItem[];
 
-  payment?: OrderPayment | null;
+  customerFirstName?: string | null;
+  customerLastName?: string | null;
+  customerPhone?: string | null;
+  shippingAddress?: string | null;
+  postalCode?: string | null;
+  customerNote?: string | null;
+  payments?: OrderPayment[];
 }
 
 // -------------------------
@@ -100,7 +105,7 @@ export async function getRecentOrders(counter: number = 3): Promise<Order[]> {
   const token = getToken();
 
   const response = await fetch(
-    `${API_URL}/orders/recent`,
+    `${API_URL}/orders/recent?limit=${encodeURIComponent(String(counter))}`,
 
     {
       method: "GET",
