@@ -40,7 +40,6 @@ const navItems: NavItem[] = [
         path: "/payments",
       },
       {
-        icon: <PageIcon />,
         name: "محصول ها",
         path: "/products",
       },
