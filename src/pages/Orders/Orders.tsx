@@ -152,32 +152,41 @@ bg-white
                     );
 
                     return (
-                      <span
-                        className={`
-          rounded-full 
-          px-3 
-          py-1 
+                      <div>
+                        <span
+                          className={`
+          inline-block
+          rounded-full
+          px-3
+          py-1
           text-xs
-
           ${
             payment?.status === "PAID"
               ? "bg-green-50 text-green-600"
               : payment?.status === "FAILED"
                 ? "bg-red-50 text-red-600"
-                : "bg-yellow-50 text-yellow-600"
+                : payment?.status === "NEEDS_CORRECTION"
+                  ? "bg-orange-50 text-orange-700"
+                  : "bg-yellow-50 text-yellow-600"
           }
         `}
-                      >
-                        {payment?.status === "PAID"
-                          ? "پرداخت شده"
-                          : payment?.status === "FAILED"
-                            ? "پرداخت ناموفق"
-                            : payment?.status === "NEEDS_CORRECTION"
-                              ? "نیازمند اصلاح رسید"
-                              : payment?.status === "PENDING"
-                                ? "در انتظار بررسی"
-                                : "پرداخت نشده"}
-                      </span>
+                        >
+                          {payment?.status === "PAID"
+                            ? "پرداخت شده"
+                            : payment?.status === "FAILED"
+                              ? "پرداخت ناموفق"
+                              : payment?.status === "NEEDS_CORRECTION"
+                                ? "نیازمند اصلاح رسید"
+                                : payment?.status === "PENDING"
+                                  ? "در انتظار بررسی"
+                                  : "پرداخت نشده"}
+                        </span>
+                        {payment?.adminNote && (
+                          <p className="mt-2 max-w-xs whitespace-pre-wrap text-xs text-gray-500">
+                            پیام مدیر: {payment.adminNote}
+                          </p>
+                        )}
+                      </div>
                     );
                   })()}
                 </td>
