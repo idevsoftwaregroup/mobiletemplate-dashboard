@@ -10,6 +10,7 @@ import {
 
 import Badge from "../ui/badge/Badge";
 import { useNavigate } from "react-router";
+import { getToken } from "../../services/auth.service";
 
 interface Product {
   id: string;
@@ -33,15 +34,6 @@ interface User {
   avatarUrl?: string | null;
 }
 
-interface Payment {
-  id: string;
-  provider: string;
-  amount: string;
-  status: string;
-  authority: string | null;
-  transactionId: string | null;
-  paidAt: string | null;
-}
 
 interface Order {
   id: string;
@@ -50,7 +42,7 @@ interface Order {
   createdAt: string;
   user: User;
   items: OrderItem[];
-  payment: Payment | null;
+  payments: { id: string; status: string; adminNote?: string | null }[];
 }
 
 interface OrdersResponse {
@@ -59,7 +51,10 @@ interface OrdersResponse {
   data: Order[];
 }
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+const API_URL = import.meta.env.VITE_API_URL;
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  (API_URL.endsWith("/api") ? API_URL.slice(0, -4) : API_URL);
 
 function formatPrice(price: string) {
   return `${Number(price).toLocaleString("en-US")} تومان`;
@@ -70,32 +65,21 @@ function formatDate(date: string) {
 }
 
 function getOrderStatus(status: string) {
-  switch (status.toLowerCase()) {
-    case "PAID":
-    case "DELIVERED":
-      return {
-        label: "پرداخت شده",
-        color: "success" as const,
-      };
-
+  switch (status.toUpperCase()) {
     case "PENDING":
-      return {
-        label: "در انتظار پرداخت",
-        color: "warning" as const,
-      };
-
-    case "CANCELED":
+      return { label: "در انتظار بررسی", color: "warning" as const };
+    case "CONFIRMED":
+      return { label: "تأیید شده", color: "success" as const };
+    case "PROCESSING":
+      return { label: "در حال پردازش", color: "info" as const };
+    case "SHIPPED":
+      return { label: "ارسال شده", color: "info" as const };
+    case "DELIVERED":
+      return { label: "تحویل شده", color: "success" as const };
     case "CANCELLED":
-      return {
-        label: "لغو شده",
-        color: "error" as const,
-      };
-
+      return { label: "لغو شده", color: "error" as const };
     default:
-      return {
-        label: status,
-        color: "warning" as const,
-      };
+      return { label: status, color: "warning" as const };
   }
 }
 
@@ -128,7 +112,11 @@ function getOrderProducts(order: Order) {
     name: productNames,
     variants,
     category: firstItem.product.category || "-",
-    image: firstItem.product.imageUrl || "/images/product/product-01.jpg",
+    image: firstItem.product.imageUrl
+      ? firstItem.product.imageUrl.startsWith("http")
+        ? firstItem.product.imageUrl
+        : `${SERVER_URL}${firstItem.product.imageUrl.startsWith("/") ? "" : "/"}${firstItem.product.imageUrl}`
+      : "/images/product/product-01.jpg",
   };
 }
 
@@ -142,7 +130,16 @@ export default function RecentOrders() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/orders/recent`);
+      const token = getToken();
+      if (!token) {
+        throw new Error("AUTH_REQUIRED");
+      }
+
+      const response = await fetch(`${API_URL}/orders/recent`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error("Failed to fetch orders");
@@ -157,9 +154,7 @@ export default function RecentOrders() {
       // setOrders(result.data);
       const result = await response.json();
 
-      console.log("Recent Orders API:", result);
-
-      setOrders(result);
+      setOrders(Array.isArray(result) ? result : result.data || []);
     } catch (error) {
       console.error("Fetch recent orders error:", error);
       // setError("خطا در دریافت سفارش‌ها");
@@ -329,19 +324,7 @@ export default function RecentOrders() {
                     {/* Status */}
                     <TableCell className="py-3">
                       <Badge size="sm" color={status.color}>
-                        {status.label === "PENDING"
-                          ? "در انتظار بررسی یا تایید"
-                          : status.label === "CONFIRMED"
-                            ? "تایید شده"
-                            : status.label === "PROCESSING"
-                              ? "در حال پردازش"
-                              : status.label === "SHIPPED"
-                                ? "ارسال شده"
-                                : status.label === "DELIVERED"
-                                  ? "تحویل شده"
-                                  : status.label === "CANCELLED"
-                                    ? "لغو شده"
-                                    : ""}
+                        {status.label}
                       </Badge>
                     </TableCell>
                   </TableRow>
