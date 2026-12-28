@@ -45,12 +45,6 @@ interface Order {
   payments: { id: string; status: string; adminNote?: string | null }[];
 }
 
-interface OrdersResponse {
-  success: boolean;
-  count: number;
-  data: Order[];
-}
-
 const API_URL = import.meta.env.VITE_API_URL;
 const SERVER_URL =
   import.meta.env.VITE_SERVER_URL ||
