@@ -81,6 +81,8 @@ export default function Payments() {
         return "text-white text-lg bg-purple-800 px-3 py-1 rounded-3xl";
       case "UNPAID":
         return "text-white text-lg bg-gray-600 px-3 py-1 rounded-3xl";
+      case "NEEDS_CORRECTION":
+        return "text-white text-lg bg-orange-700 px-3 py-1 rounded-3xl";
       case "PENDING":
       default:
         return "text-white text-lg bg-yellow-700 px-3 py-1 rounded-3xl";
@@ -110,7 +112,7 @@ export default function Payments() {
           {" "}
           <tr className="border-b">
             {" "}
-            <th className="p-4"> مشتری </th> <th className="p-4"> محصولات </th>{" "}
+            <th className="p-4"> مشتری </th> <th className="p-4"> محصولات </th><th className="p-4"> پیام مدیر / رسید </th>{" "}
             <th className="p-4"> مبلغ </th> <th className="p-4"> وضعیت </th>{" "}
             <th className="p-4"> عملیات </th>{" "}
           </tr>{" "}
