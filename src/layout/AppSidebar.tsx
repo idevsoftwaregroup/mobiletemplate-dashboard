@@ -3,17 +3,12 @@ import { Link, useLocation } from "react-router";
 
 // Assume these icons are imported from an icon library
 import {
-  BoxCubeIcon,
-  CalenderIcon,
-  ChevronDownIcon,
   ChevronUpIcon,
   GridIcon,
   HorizontaLDots,
-  ListIcon,
   PageIcon,
   PieChartIcon,
   PlugInIcon,
-  TableIcon,
   UserCircleIcon,
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
@@ -40,10 +35,8 @@ const navItems: NavItem[] = [
         name: "سفارش ها",
         path: "/orders",
         new: true,
-        icon: <PageIcon />,
       },
       {
-        icon: <PageIcon />,
         name: "پرداخت ها",
         path: "/payments",
       },
@@ -61,7 +54,6 @@ const navItems: NavItem[] = [
       { name: "مدیریت صفحه ها", path: "/pages", pro: false },
       {
         name: "پروفایل کاربری",
-        icon: <UserCircleIcon />,
         path: "/profile",
       },
     ],
